@@ -1,4 +1,6 @@
 import { projectFilters, filters as FILTERS, projectExtras } from '../data/content.js';
+import PROJECTS from '../data/projects.json';
+import CAPTIONS from '../data/captions.json';
 import { initReveals } from '../core/scroll.js';
 import { asset } from '../core/paths.js';
 
@@ -6,38 +8,42 @@ const imgName = (src) => src.replace(/\.[a-z]+$/i, '').replaceAll('/', '__') + '
 const IMG = (src) => asset(`/img/${imgName(src)}`);
 
 // every project opens in the same case-study reader; freelance ones get their own grid, not the work grid
-let PROJECTS = [], CAPTIONS = {}, onOpenSound = null;
+let onOpenSound = null;
 const isFreelance = (p) => p.group === 'freelance';
 
-export async function initWork(sound) {
+// The project text is bundled with the script, so a cached JSON file can never pair an old case
+// study with a new build.
+export function initWork(sound) {
   onOpenSound = sound;
-  const [projects, captions] = await Promise.all([
-    fetch(asset('/data/projects.json')).then((r) => r.json()),
-    fetch(asset('/data/captions.json')).then((r) => r.json()).catch(() => ({})),
-  ]);
-  PROJECTS = projects;
-  CAPTIONS = captions;
-
-  document.getElementById('workCount').textContent = String(projects.filter((p) => !isFreelance(p)).length);
+  setCount(PROJECTS.filter((p) => !isFreelance(p)).length);
   buildFilters();
   buildGrid();
   buildFreelance();
   buildCase();
 }
 
+function setCount(n) {
+  document.getElementById('workCount').textContent = `${n} ${n === 1 ? 'project' : 'projects'}`;
+}
+
 function buildFilters() {
   const wrap = document.getElementById('filters');
   wrap.innerHTML = FILTERS.map(([id, label], i) =>
-    `<button data-filter="${id}" class="${i === 0 ? 'is-on' : ''}" data-cursor="filter">${label}</button>`).join('');
+    `<button data-filter="${id}" class="${i === 0 ? 'is-on' : ''}" aria-pressed="${i === 0}" data-cursor="filter">${label}</button>`).join('');
   wrap.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    wrap.querySelectorAll('button').forEach((n) => n.classList.toggle('is-on', n === b));
+    wrap.querySelectorAll('button').forEach((n) => {
+      n.classList.toggle('is-on', n === b);
+      n.setAttribute('aria-pressed', String(n === b));
+    });
     const f = b.dataset.filter;
     document.querySelectorAll('#workGrid .card').forEach((card) => {
       const cats = (card.dataset.cats || '').split(' ');
       card.classList.toggle('is-hidden', f !== 'all' && !cats.includes(f));
     });
+    setCount(document.querySelectorAll('#workGrid .card:not(.is-hidden)').length);
+    window.dispatchEvent(new CustomEvent('work:filter'));      // the page just changed height
   });
 }
 
@@ -54,8 +60,8 @@ function card(p, flag) {
         ${flag ? `<span class="card__flag">${flag}</span>` : ''}
         <div class="card__body">
           <p class="card__kicker">${escapeHtml(p.kicker || '')}</p>
-          <h3 class="card__title">${escapeHtml(p.title)}</h3>
-          <p class="card__lede">${escapeHtml(p.lede || '')}</p>
+          <h3 class="card__title"><a href="#project/${p.slug}" data-cursor="open case">${escapeHtml(p.title)}</a></h3>
+          <p class="card__lede">${escapeHtml(p.summary || p.lede || '')}</p>
           <div class="card__tags">${[year, ...Object.values(p.meta || {}).slice(2, 4)]
             .filter(Boolean).map((t) => `<span>${escapeHtml(String(t))}</span>`).join('')}</div>
         </div>
@@ -65,9 +71,10 @@ function card(p, flag) {
 
 function mountGrid(grid, html) {
   grid.innerHTML = html;
+  // the title is a real link (keyboard, new tab, shareable); the rest of the card forwards to it
   grid.addEventListener('click', (e) => {
-    const c = e.target.closest('.card');
-    if (c) openCase(c.dataset.slug);
+    if (e.target.closest('a')) return;
+    e.target.closest('.card')?.querySelector('.card__title a').click();
   });
   initReveals(grid);
 }
@@ -98,7 +105,30 @@ function placeholder(title) {
 }
 
 /* ─────────────────────────────────────────────── case study reader */
+/* Each case study has its own address, #project/<slug>. Opening one adds a single history entry, so
+   Back closes the reader; paging with prev/next replaces that entry. */
+const PAGE = [...document.querySelectorAll('.skip, #nav, main')];   // everything behind the reader
+let opener = null, closing = false;
+const linkedSlug = () => PROJECTS.find((p) => location.hash === `#project/${p.slug}`)?.slug;
+
+/** Follow the address bar. `initial` marks a visit that starts on a project link. */
+export function syncCase(initial = false) {
+  closing = false;
+  const slug = linkedSlug();
+  if (slug) openCase(slug, initial);
+  else hideCase();
+}
+
 function buildCase() {
+  addEventListener('popstate', () => syncCase());
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href^="#project/"]');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    opener = link;
+    history.pushState({ reader: true }, '', link.getAttribute('href'));
+    syncCase();
+  });
   const close = document.getElementById('caseClose');
   close.addEventListener('click', closeCase);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCase(); });
@@ -107,7 +137,7 @@ function buildCase() {
   });
 }
 
-export function openCase(slug) {
+function openCase(slug, initial = false) {
   const p = PROJECTS.find((x) => x.slug === slug);
   if (!p) return;
   const scroll = document.getElementById('caseScroll');
@@ -124,10 +154,11 @@ export function openCase(slug) {
     <h3>${escapeHtml(p.specs_caption || 'Specification')}</h3>
     <table class="case__specs">${p.specs.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join('')}</table>` : '';
 
-  const gallery = (p.gallery || []).length ? `<div class="case__gallery">${p.gallery.map((g) => {
-    const src = typeof g === 'string' ? g : g.src;
+  // the main picture is already at the top of the page, so the gallery doesn't repeat it
+  const shots = (p.gallery || []).map((g) => (typeof g === 'string' ? g : g.src)).filter((src) => src !== p.hero?.src);
+  const gallery = shots.length ? `<div class="case__gallery">${shots.map((src) => {
     const cap = CAPTIONS[src?.replace('project/', '')] || {};
-    return `<figure><img src="${IMG(src)}" alt="${escapeHtml(cap.alt || p.title)}" loading="lazy" decoding="async" />
+    return `<figure><a href="${IMG(src)}" target="_blank" rel="noopener" title="Open full size"><img src="${IMG(src)}" alt="${escapeHtml(cap.alt || p.title)}" loading="lazy" decoding="async" /></a>
       ${cap.caption ? `<figcaption>${escapeHtml(cap.caption)}</figcaption>` : ''}</figure>`;
   }).join('')}</div>` : '';
 
@@ -138,7 +169,7 @@ export function openCase(slug) {
   scroll.innerHTML = `
     <article class="case__inner">
       <p class="case__ref">${p.ref || ''} &nbsp;·&nbsp; ${escapeHtml(p.kicker || '')}</p>
-      <h2 class="case__title">${escapeHtml(p.title)}</h2>
+      <h2 class="case__title" id="caseTitle">${escapeHtml(p.title)}</h2>
       <p class="case__lede">${escapeHtml(p.lede || '')}</p>
       <div class="case__meta">${Object.entries(p.meta || {}).map(([k, v]) =>
         `<div><span class="k">${escapeHtml(k)}</span><span>${escapeHtml(v)}</span></div>`).join('')}</div>
@@ -155,27 +186,47 @@ export function openCase(slug) {
     </article>`;
 
   scroll.querySelectorAll('[data-go]').forEach((b) =>
-    b.addEventListener('click', (e) => { e.stopPropagation(); openCase(b.dataset.go); }));
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      history.replaceState(history.state, '', `#project/${b.dataset.go}`);
+      openCase(b.dataset.go);
+    }));
 
   const overlay = document.getElementById('case');
   overlay.classList.add('is-open');
   overlay.setAttribute('aria-hidden', 'false');
   document.body.classList.add('is-locked');
   scroll.scrollTop = 0;
+  setTimeout(() => scroll.focus({ preventScroll: true }), 60);   // it can't take focus until it starts to fade in
+  PAGE.forEach((n) => { n.inert = true; });          // Tab stays inside the reader
   onOpenSound?.open?.();
-  window.dispatchEvent(new CustomEvent('case:open'));
+  window.dispatchEvent(new CustomEvent('case:open', { detail: { initial } }));
 }
 
 function title(slug) {
   return PROJECTS.find((x) => x.slug === slug)?.title || slug;
 }
 
-export function closeCase() {
+function closeCase() {
+  if (closing || !document.getElementById('case').classList.contains('is-open')) return;
+  if (history.state?.reader) {
+    closing = true;                                  // popstate finishes the job; ignore a second Escape
+    history.back();
+  } else {
+    history.replaceState(null, '', location.pathname + location.search);
+    hideCase();
+  }
+}
+
+function hideCase() {
   const overlay = document.getElementById('case');
   if (!overlay.classList.contains('is-open')) return;
   overlay.classList.remove('is-open');
   overlay.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('is-locked');
+  PAGE.forEach((n) => { n.inert = false; });
+  opener?.focus({ preventScroll: true });
+  opener = null;
   window.dispatchEvent(new CustomEvent('case:close'));
 }
 

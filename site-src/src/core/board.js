@@ -50,7 +50,7 @@ export async function loadBoard(stage, onProgress) {
       o.material.vertexColors = true;
       // the lids, sockets and shells are near-white in the layout's own part colours; at macro scale
       // that blows out behind the headings, so the bright materials are held back
-      o.material.color.setScalar({ web_metal: 0.15, web_light: 0.12, web_gold: 0.45 }[o.material.name] ?? 1);
+      o.material.color.setScalar({ web_metal: 0.40, web_light: 0.35, web_gold: 0.45 }[o.material.name] ?? 1);
     }
   });
 

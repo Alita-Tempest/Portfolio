@@ -19,10 +19,14 @@
 <link rel="preload" href="/Portfolio/fonts/spacegrotesk-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/Portfolio/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/Portfolio/fonts/jetbrainsmono-var.woff2" as="font" type="font/woff2" crossorigin />
-  <script type="module" crossorigin src="/Portfolio/assets/index-C2yY2WwA.js"></script>
-  <link rel="stylesheet" crossorigin href="/Portfolio/assets/index-CjvTHDB3.css">
+  <script type="module" crossorigin src="/Portfolio/assets/index-SDvpP1yL.js"></script>
+  <link rel="stylesheet" crossorigin href="/Portfolio/assets/index-B_5KAprV.css">
 </head>
 <body>
+<noscript>
+  <style>.boot,.cursor{display:none}.reveal{opacity:1;transform:none}.hero__name .line>span{transform:none}</style>
+</noscript>
+<a class="skip" href="#work">Skip to projects</a>
 
 <!-- ───────────────────────────────────────────── boot / preloader -->
 <div class="boot" id="boot" aria-hidden="true">
@@ -99,15 +103,15 @@
     <aside class="hero__side">
       <figure class="hero__film">
         <video id="heroFilm" src="/Portfolio/video/cad.mp4" autoplay muted loop playsinline preload="auto"
-               poster="" aria-label="Footprints landing and nets routing on the Aria Node 3.0 layout"></video>
+               poster="" aria-label="Footprints landing and nets routing on the Aria Node 3.0 layout, then the finished board in 3D"></video>
         <figcaption class="hero__filmbar">
-          <span class="live"><i></i>placing &amp; routing</span>
+          <span class="live"><i></i>placing, routing &amp; 3D</span>
           <span class="right">3.0 &nbsp;·&nbsp; 201 parts</span>
         </figcaption>
       </figure>
 
       <div class="hero__meta">
-        <div class="hero__stat reveal"><b data-count="14">0</b><span>Boards designed</span></div>
+        <div class="hero__stat reveal"><b data-count="14">0</b><span>Projects</span></div>
         <div class="hero__stat reveal"><b data-count="4">0</b><span>Copper layers</span></div>
         <div class="hero__stat reveal"><b data-count="201">0</b><span>Parts placed</span></div>
       </div>
@@ -124,14 +128,16 @@
   </section>
 
   <!-- ─────────────────────────────── work -->
-  <section class="section section--work" id="work">
+  <section class="section section--work" id="work" tabindex="-1">
     <div class="section__head">
       <p class="mono num">01</p>
       <h2 class="section__title">Selected work</h2>
-      <p class="section__note"><span id="workCount">14</span> projects — boards, firmware, silicon</p>
+      <p class="section__note"><span id="workCount" role="status">14 projects</span> — boards, firmware, silicon</p>
     </div>
-    <div class="filters" id="filters"></div>
+    <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
     <div class="work" id="workGrid"></div>
+    <noscript>The project pages need JavaScript. You can still reach me at
+      <a href="mailto:k.v.shivateja06@outlook.com">k.v.shivateja06@outlook.com</a>.</noscript>
   </section>
 
   <!-- ─────────────────────────────── freelance -->
@@ -246,10 +252,10 @@
 </main>
 
 <!-- ───────────────────────────────────────────── case study overlay -->
-<div class="case" id="case" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Case study">
+<div class="case" id="case" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="caseTitle">
   <button class="case__close" id="caseClose" data-cursor="close" aria-label="Close">✕</button>
-  <div class="case__scroll" id="caseScroll" data-lenis-prevent></div>
+  <div class="case__scroll" id="caseScroll" tabindex="-1" data-lenis-prevent></div>
 </div>
-
+
 </body>
 </html>

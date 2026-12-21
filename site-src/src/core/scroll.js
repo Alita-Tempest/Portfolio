@@ -29,10 +29,18 @@ export function initScroll() {
     a.addEventListener('click', (e) => { e.preventDefault(); lenis.scrollTo(target, { offset: -10 }); });
     ScrollTrigger.create({
       trigger: target, start: 'top 45%', end: 'bottom 45%',
-      onToggle: (s) => a.classList.toggle('is-active', s.isActive),
+      onToggle: (s) => {
+        a.classList.toggle('is-active', s.isActive);
+        if (s.isActive) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        // on a phone the menu is wider than the screen: bring the current section into view
+        const row = a.parentElement;
+        if (s.isActive && row.scrollWidth > row.clientWidth) {
+          row.scrollTo({ left: a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+        }
+      },
     });
   });
-  document.querySelectorAll('a[href^="#"]:not([data-nav])').forEach((a) => {
+  document.querySelectorAll('a[href^="#"]:not([data-nav]):not([href^="#project/"])').forEach((a) => {
     a.addEventListener('click', (e) => {
       const t = document.querySelector(a.getAttribute('href'));
       if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: -10 }); }

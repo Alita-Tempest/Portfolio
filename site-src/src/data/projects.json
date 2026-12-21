@@ -5,6 +5,7 @@
     "kicker": "M.Tech final-year project · Ongoing",
     "title": "AgroSense ARIA",
     "lede": "My M.Tech final-year project: an AI farming platform that keeps working without the internet. ESP32-S3 sensor nodes on my own 4-layer board form a self-healing LoRa mesh and report to a Raspberry Pi that runs seven ML models and a three-tier voice assistant.",
+    "summary": "An offline farming platform with a LoRa mesh, seven local ML models and voice control.",
     "meta": {
       "Role": "Architecture, firmware, ML, hardware",
       "Year": "2026",
@@ -158,6 +159,7 @@
     "kicker": "M.Tech capstone · Revision 3 of 3",
     "title": "Aria Node 3.0",
     "lede": "The current version of my AgroSense node: 201 parts on a 76 × 68 mm, four-layer board, with one charger handling both the solar panel and USB-C, and boost supplies that switch off when nothing needs them.",
+    "summary": "I cut board area by 21% and combined solar and USB-C charging in one power stage.",
     "meta": {
       "Role": "Schematic, layout",
       "Year": "2026",
@@ -195,7 +197,7 @@
         "h": "Layout",
         "p": [
           "The board shrank from rev 2's 82 × 80 mm to 76 × 68 mm, about 21% less area. Layer 2 is a solid ground plane, layer 3 carries power, and the USB pair is sized for 90 Ω on JLCPCB's 1.6 mm four-layer stackup.",
-          "It passed the final design rule check with zero violations. All four copper layers and both 3D views are in the gallery below."
+          "It passed the final design rule check with zero violations. All four copper layers and the underside in 3D are in the gallery below."
         ]
       },
       {
@@ -306,6 +308,7 @@
     "kicker": "M.Tech capstone · Revision 2 of 3",
     "title": "AgroSense Node rev 2",
     "lede": "The revision where I moved to four copper layers: MPPT solar charging and a multi-rail power tree on an 82 × 80 mm board, and the bring-up that showed me two real layout mistakes.",
+    "summary": "The move to four layers, MPPT charging and two layout faults I found during bring-up.",
     "meta": {
       "Role": "Schematic, layout",
       "Year": "2025",
@@ -428,6 +431,7 @@
     "kicker": "M.Tech capstone · Revision 1 of 3",
     "title": "AgroSense Node rev 1",
     "lede": "The two-layer prototype that started AgroSense. It sampled soil and weather on a schedule, slept between readings using an RTC, charged from solar, and sent its data over a long-range link to a gateway.",
+    "summary": "My first solar node woke on a timer, sampled soil and weather, then sent readings to a gateway.",
     "meta": {
       "Role": "Schematic, layout",
       "Year": "2025",
@@ -436,8 +440,8 @@
     },
     "hero": {
       "src": "project/Capstone1/3.png",
-      "alt": "AgroSense 1.0 node block diagram showing sensing, power and radio sections",
-      "caption": "System block diagram"
+      "alt": "AgroSense 1.0 two-layer board, 3D render of the top side",
+      "caption": "AgroSense 1.0 — top side"
     },
     "body": [
       {
@@ -525,6 +529,7 @@
     "kicker": "Dletabotix · Employer work",
     "title": "Dletabotix Kit Hardware",
     "lede": "Two boards for a classroom robotics kit: a multi-function controller that students put together themselves, and a USB-host programmer that reflashes a whole bench of BBC micro:bits without a PC.",
+    "summary": "A robotics controller and a USB host that programs classroom micro:bits without a PC.",
     "meta": {
       "Role": "Schematic, layout, firmware",
       "Year": "2026",
@@ -642,6 +647,7 @@
     "kicker": "Unnova Systems · Grid OS · Employer work",
     "title": "Grid OS Telematics & Audio",
     "lede": "The boards inside Grid OS's vehicle trackers and cellular audio devices. I designed 2- and 4-layer boards in Altium, and the production panels they ship on.",
+    "summary": "RF and USB routing, audio circuits and production panels for trackers and payment devices.",
     "meta": {
       "Role": "PCB design",
       "Year": "2025 — 2026",
@@ -731,6 +737,7 @@
     "kicker": "NIELIT CoE internship · Chip design",
     "title": "32-bit ALU — RTL to GDSII",
     "lede": "A 32-bit ALU I took through a full open-source chip design flow: 29 operations, a Brent–Kung adder, 7,372 standard cells placed and 8,135 nets routed with zero DRC violations on 0.18 µm.",
+    "summary": "I routed 8,135 nets and placed 7,372 standard cells with zero design rule violations.",
     "meta": {
       "Role": "RTL, synthesis, physical design",
       "Year": "2025",
@@ -850,6 +857,7 @@
     "kicker": "Personal board",
     "title": "Arduino Nano — 12 V Input",
     "lede": "An Arduino Nano I redesigned for 12 V supplies. It keeps the same pinout, but takes 12 V through a switching regulator, uses USB-C with ESD protection on the data lines, and brings out proper debug headers.",
+    "summary": "A Nano redesign with a switching regulator, protected USB-C and debug headers.",
     "meta": {
       "Role": "Schematic, layout",
       "Year": "2025",
@@ -945,6 +953,7 @@
     "kicker": "B.Tech final year project",
     "title": "Network Rover + Surveillance",
     "lede": "My B.Tech final-year project: a Wi-Fi rover with live video, a pan-tilt camera and a robotic arm, plus cloud telemetry and an eight-channel relay board for home automation. It pulled together everything I'd learned in four years.",
+    "summary": "A Wi-Fi rover with live video, a pan-tilt camera, a robotic arm and cloud telemetry.",
     "meta": {
       "Role": "Hardware, firmware, integration",
       "Year": "2018",
@@ -1054,6 +1063,7 @@
     "kicker": "B.Tech mini project",
     "title": "Night Vision Rover",
     "lede": "A Raspberry Pi rover I drove over the network from a Python program, with an infrared camera on a pan-tilt servo mount so it can see in the dark.",
+    "summary": "A Python-controlled Raspberry Pi rover with an infrared camera on a pan-tilt mount.",
     "meta": {
       "Role": "Hardware, firmware",
       "Year": "2017",
@@ -1136,6 +1146,7 @@
     "kicker": "B.Tech mini project",
     "title": "Bluetooth Multi-Task Rover",
     "lede": "One rover with three behaviours: manual driving from an Android app, line following and obstacle avoidance, with the current mode and messages shown on an LCD.",
+    "summary": "One rover with manual control, line following and obstacle avoidance.",
     "meta": {
       "Role": "Hardware, firmware",
       "Year": "2017",
@@ -1217,6 +1228,7 @@
     "kicker": "B.Tech mini project",
     "title": "Bluetooth Home Automation",
     "lede": "Mains appliances switched by relays from an Android app over Bluetooth, with a scene mode that switches several devices with one command.",
+    "summary": "An Android app controls relays individually or in groups using Bluetooth.",
     "meta": {
       "Role": "Hardware, firmware",
       "Year": "2017",
@@ -1287,6 +1299,7 @@
     "kicker": "Personal build",
     "title": "Vacuum Cleaning Robot",
     "lede": "A cleaning robot I built on an acrylic chassis I cut myself, with a suction fan, a PWM-controlled sweep brush, ultrasonic collision avoidance, and an infrared sensor that stops it driving off steps.",
+    "summary": "A robot with a custom acrylic chassis, motorised brush and sensors that detect steps.",
     "meta": {
       "Role": "Hardware, firmware, chassis",
       "Year": "2017",
@@ -1372,6 +1385,7 @@
     "kicker": "This website",
     "title": "Colophon",
     "lede": "How I built this site: a 3D portfolio made with Vite and three.js, where the board in the background is my real Aria Node 3.0, rebuilt from its layout data.",
+    "summary": "How the Aria Node model, Gerber layers and routing animation come together on this site.",
     "meta": {
       "Role": "Design and build",
       "Year": "2026",
@@ -1380,7 +1394,7 @@
     },
     "hero": {
       "src": "project/Colophon/site-hero.png",
-      "alt": "The portfolio's hero section: name, the placing-and-routing film, the board stats and the 3D Aria Node 3.0 board behind them",
+      "alt": "The portfolio's hero section: name, the placing, routing and 3D film, the board stats and the 3D Aria Node 3.0 board behind them",
       "caption": "This site — the hero section"
     },
     "body": [
@@ -1479,6 +1493,7 @@
     "kicker": "Freelance · Client project",
     "title": "nRF54 Audible Altimeter",
     "lede": "A small board I designed from start to finish around the Seeed XIAO nRF54LM20A, for an altimeter that tells you your altitude by sound. All of it had to fit in a 56 × 52 × 11 mm case, along with a speaker and a battery.",
+    "summary": "I fitted an nRF54 module, pressure sensor and audio amplifier into a 56 × 52 × 11 mm enclosure with a speaker and battery.",
     "meta": {
       "Role": "Designed end to end",
       "Year": "2026",
@@ -1576,6 +1591,7 @@
     "kicker": "Freelance · Freelancer.com client · Rev D",
     "title": "ESP32 Battery Powered Controller-RevD",
     "lede": "Revision D of a battery-powered ESP32-WROOM-32E controller, which I designed for a client on Freelancer.com. The client gave me the spec and an initial BOM; I did the schematic, the layout and the final BOM.",
+    "summary": "A two-layer ESP32 board with a switched 5 V rail to reduce battery drain during sleep. I delivered the layout, BOM and assembly files.",
     "meta": {
       "Role": "Schematic, layout, final BOM",
       "Year": "2026",

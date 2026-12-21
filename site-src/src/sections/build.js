@@ -113,16 +113,24 @@ export function initForm() {
       status.classList.add('err');
       return;
     }
+    const submit = form.querySelector('[type="submit"]');
+    if (submit.disabled) return;                     // one click, one message
+    submit.disabled = true;
     status.classList.remove('err');
     status.textContent = 'Sending…';
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 15000);
     try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), signal: abort.signal });
       const json = await res.json();
-      if (json.success) { status.textContent = 'Sent — I will reply from my inbox.'; form.reset(); }
+      if (res.ok && json.success) { status.textContent = 'Sent — I will reply from my inbox.'; form.reset(); }
       else { status.textContent = json.message || 'That did not go through.'; status.classList.add('err'); }
     } catch {
-      status.textContent = 'Network error — try email instead.';
+      status.textContent = 'Could not confirm it was sent — please email me instead.';
       status.classList.add('err');
+    } finally {
+      clearTimeout(timeout);
+      submit.disabled = false;
     }
   });
 }

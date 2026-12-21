@@ -22,11 +22,11 @@ serves that build.
 | | |
 |---|---|
 | Stack | Vite + three.js + GSAP ScrollTrigger + Lenis. No framework. |
-| Weight | 223 kB gzipped JS, 0.58 MB board + 0.34 MB parts models, 580 kB board textures, 6.0 MB images, 6.8 MB hero video |
+| Weight | 243 kB gzipped JS, 0.58 MB board + 0.23 MB parts models, 580 kB board textures, 6.0 MB images, 8.4 MB hero video |
 | 3D | One canvas behind the whole page: the board, 11 floating components, refractive glass shards with dispersion, a trace field, bloom and vignette |
 | Camera | Scroll drives six shots, one per section: macros on named parts of the real layout — U1, the 6-pin header, U3, the USB-C edge, then the bottom side with the WS2812 row lit — and a pull back out at Contact |
 | Glass | Cards, filters, capability chips and the contact form are real frosted glass (`backdrop-filter`), so the 3D reads through them; project imagery sits at 46% opacity and comes to full on hover |
-| Content | `src/data/content.js` (from the CV, updated Oct 2026) + `public/data/projects.json` (case studies, rewritten Oct 2026) |
+| Content | `src/data/content.js` (from the CV, updated Oct 2026) + `src/data/projects.json` (case studies, rewritten Oct 2026; `summary` is the card text, bundled with the script). Each case study has its own link, `#project/<slug>` |
 
 ## Structure
 
@@ -35,7 +35,7 @@ index.html              shell: boot screen, canvas, nav, sections, case-study ov
 src/main.js             wiring: boot, scroll-driven board states, trace field
 src/core/webgl.js       renderer, environment, lights, post-processing
 src/core/board.js       GLB load + the PCB surface shader
-src/core/parts.js       floating components from the board (parts.glb)
+src/core/parts.js       floating components from the board (parts.glb, from `export_parts_glb.py`)
 src/core/glass.js       refractive shards: transmission + dispersion
 src/core/scroll.js      Lenis smooth scroll, ScrollTrigger, reveals
 src/core/cursor.js      custom cursor + magnetic buttons
@@ -112,11 +112,13 @@ links land below it.
 ## The film beside the name
 
 The hero is a two-column grid: name on the left, `public/video/cad.mp4` auto-playing in a glass panel
-on the right, given the wider of the two columns. It is frames 150–930 of the build film — footprints
-landing, then nets routing — and it pauses on a still frame under `prefers-reduced-motion`. Below
+on the right, given the wider of the two columns. It is frames 150–929 of the build film — footprints
+landing, then nets routing — dissolving into frames 2440–2859, the finished board orbiting and turning
+over. It pauses on a still frame under `prefers-reduced-motion`. Below
 1020 px the hero stacks and the panel follows the copy. Rebuild the clip with
 `Animation/scripts/make_loop.py` (`start=`, `end=`, `pct=`, `gop=`); since the 3.0 board it is
-960×540 with a normal GOP, rendered with `scripts/render_web.py` and encoded with ffmpeg. The text column carries its own gradient scrim (`.hero__grid::before`) because the board now
+960×540 with a normal GOP, rendered with `scripts/render_web.py` and encoded with ffmpeg. `scripts/encode_web.sh` joins
+the two parts. The text column carries its own gradient scrim (`.hero__grid::before`) because the board now
 sits behind the copy rather than beside it.
 
 ## Macro shots

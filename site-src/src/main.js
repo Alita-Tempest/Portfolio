@@ -7,7 +7,7 @@ import { makeGlass, updateGlass } from './core/glass.js';
 import { initCursor } from './core/cursor.js';
 import { initScroll, initReveals } from './core/scroll.js';
 import { initAudio } from './core/audio.js';
-import { initWork, closeCase } from './sections/work.js';
+import { initWork, syncCase } from './sections/work.js';
 import { buildSections, animateCounters, initForm } from './sections/build.js';
 
 /* ───────────────────────────────────────────────── boot screen */
@@ -62,9 +62,24 @@ initForm();
 animateCounters();
 const { lenis, gsap, ScrollTrigger } = initScroll();
 initReveals();
-setTimeout(() => document.querySelector('.hero__name')?.classList.add('in'), 120);
+// the opening screen fades in as a whole: on a laptop the two buttons sit below the reveal line and
+// would otherwise stay invisible until the first scroll
+setTimeout(() => document.querySelectorAll('.hero__name, .hero .reveal').forEach((n) => n.classList.add('in')), 120);
+initWork(sound);
+cursor.bind?.(document);
+document.getElementById('toTop')?.addEventListener('click', () => lenis.scrollTo(0));
+document.querySelector('.skip')?.addEventListener('click', () => document.getElementById('work').focus({ preventScroll: true }));
 
-const stage = new Stage(document.getElementById('gl'));
+/* The page above works on its own. If the browser has no WebGL, drop the boot screen and stop here,
+   so the visitor still gets every project instead of a loader that never finishes. */
+let stage;
+try {
+  stage = new Stage(document.getElementById('gl'));
+} catch (err) {
+  bootEl.classList.add('is-done');
+  syncCase(true);
+  throw err;
+}
 stage.start();
 
 /* ───────────────────────────────────────────────── background trace field */
@@ -112,6 +127,11 @@ const state = {
 };
 window.__site = { state, stage, lenis, gsap };   // handy when tuning in the browser console
 
+// a project link can open the reader while the board is still loading: leave the page locked then
+const unlock = () => {
+  if (!document.getElementById('case').classList.contains('is-open')) document.body.classList.remove('is-locked');
+};
+
 let features = null, ledMats = [], ledLight = null;
 loadBoard(stage, (p) => setProgress(0.15 + p * 0.7)).then(({ root, features: f, ledMeshes, ledLight: ll }) => {
   board = root;
@@ -126,7 +146,7 @@ loadBoard(stage, (p) => setProgress(0.15 + p * 0.7)).then(({ root, features: f, 
   setProgress(1);
   setTimeout(() => {
     bootEl.classList.add('is-done');
-    document.body.classList.remove('is-locked');
+    unlock();
   }, 520);
   buildBoardScroll();
 }).catch((err) => {
@@ -134,7 +154,7 @@ loadBoard(stage, (p) => setProgress(0.15 + p * 0.7)).then(({ root, features: f, 
   // the site must still work without WebGL assets
   setProgress(1);
   bootEl.classList.add('is-done');
-  document.body.classList.remove('is-locked');
+  unlock();
 });
 
 document.body.classList.add('is-locked');
@@ -211,10 +231,21 @@ addEventListener('resize', () => {
   rebuildT = setTimeout(() => { if (features) buildBoardScroll(); }, 260);
 });
 
+// Filtering the projects moves every section below them, so the shots and the menu are timed again.
+addEventListener('work:filter', () => {
+  lenis.resize();
+  if (features) buildBoardScroll(); else ScrollTrigger.refresh();
+});
+
 /* the case-study overlay pushes the board back and quiets the field */
-let holdT = 0;
-addEventListener('case:open', () => {
-  gsap.to(state, { scale: 0.55, traceFade: 0.15, duration: 0.8, ease: 'power2.out' });
+let holdT = 0, held = false, hold = null;
+addEventListener('case:open', (e) => {
+  // a visit that starts on a project link leaves the opening shot alone: the board isn't in view yet
+  if (!e.detail?.initial) {
+    held = true;
+    hold?.kill();
+    hold = gsap.to(state, { scale: 0.55, traceFade: 0.15, duration: 0.8, ease: 'power2.out' });
+  }
   // A stopped Lenis cancels every swipe it sees, so it is only stopped where it drives the scroll:
   // with a mouse wheel. On a touch screen the page scrolls natively and body.is-locked already
   // holds it still, so the case study's own swipes are left entirely alone.
@@ -227,7 +258,17 @@ addEventListener('case:open', () => {
 addEventListener('case:close', () => {
   clearTimeout(holdT);
   stage.paused = false;
-  gsap.to(state, { scale: 1, traceFade: 1, duration: 0.9, ease: 'power2.out' });
+  if (held) {
+    held = false;
+    hold?.kill();
+    // return to the shot for this scroll position, even if the reader opened halfway between two shots
+    const { scale, traceFade } = state;
+    const at = boardTl?.scrollTrigger?.progress;
+    if (at !== undefined) boardTl.progress(0).progress(at);
+    const shotNow = at === undefined ? { scale: 1, traceFade: 1 } : { scale: state.scale, traceFade: state.traceFade };
+    Object.assign(state, { scale, traceFade });
+    hold = gsap.to(state, { ...shotNow, duration: 0.9, ease: 'power2.out' });
+  }
   lenis.start();
 });
 
@@ -300,8 +341,5 @@ stage.onTick((t, dt, pointer) => {
   boardGroup.position.copy(_anchor).sub(_off);
 });
 
-/* ───────────────────────────────────────────────── work grid + misc */
-initWork(sound).then(() => cursor.bind?.(document));
-
-document.getElementById('toTop')?.addEventListener('click', () => lenis.scrollTo(0));
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCase(); });
+/* ───────────────────────────────────────────────── a visit that starts on #project/… */
+syncCase(true);
