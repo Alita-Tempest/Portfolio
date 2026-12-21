@@ -4,7 +4,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { asset } from './paths.js';
 
 /**
- * The hero object is the real AgroSense rev 3 board: geometry exported from the same Blender
+ * The hero object is the real Aria Node 3.0 board: geometry exported from the same Blender
  * scene as the build film, and the surface rebuilt here from the film's channel-packed rasters
  * (R copper, G mask opening, B silkscreen, A drilled hole) so the copper, mask, silkscreen and
  * ENIG pads are all real layout data rather than a texture of a board.
@@ -18,8 +18,8 @@ import { asset } from './paths.js';
    2. `build_pcb.py` rasterises board y = 0 to the LAST row of the PNG (Blender's v convention), but
       these textures are loaded `flipY = false`, where v = 0 is the FIRST row — so v must be flipped
       here. Without it the whole copper layer is mirrored top-to-bottom and parts sit on bare mask. */
-const BOARD_CX = 41.0005, BOARD_CY = 37.531;   // mm
-const TEX_W = 83.0, TEX_H = 76.0;              // mm
+const BOARD_CX = 38.0005, BOARD_CY = 34.031;   // mm
+const TEX_W = 77.0, TEX_H = 69.0;              // mm
 
 export async function loadBoard(stage, onProgress) {
   const draco = new DRACOLoader().setDecoderPath(asset('/draco/'));
@@ -46,12 +46,15 @@ export async function loadBoard(stage, onProgress) {
     o.castShadow = o.receiveShadow = false;
     if (o.name.startsWith('board')) applyBoardMaterial(o, topTex, botTex);
     else if (o.material) {
-      o.material.envMapIntensity = 1.15;
+      o.material.envMapIntensity = 0.8;
       o.material.vertexColors = true;
+      // the lids, sockets and shells are near-white in the layout's own part colours; at macro scale
+      // that blows out behind the headings, so the bright materials are held back
+      o.material.color.setScalar({ web_metal: 0.15, web_light: 0.12, web_gold: 0.45 }[o.material.name] ?? 1);
     }
   });
 
-  // the export is in millimetres, Y-up: scale so the 82 mm board is ~2.7 world units
+  // the export is in millimetres, Y-up: scale so the 76 mm board is ~2.7 world units
   const box = new THREE.Box3().setFromObject(model);
   const size = new THREE.Vector3(); box.getSize(size);
   const centre = new THREE.Vector3(); box.getCenter(centre);
@@ -69,14 +72,14 @@ export async function loadBoard(stage, onProgress) {
     -(by - CY) * s + model.position.z,
   );
 
-  // The six WS2812s and the two status LEDs are on the BOTTOM side (verified against the layout:
+  // The six WS2812s and the two charge LEDs are on the BOTTOM side (verified against the layout:
   // 1.6 x 1.5 mm packages 0.83 mm tall, so the emitting face sits 2.43 mm below the top surface).
   // Each gets a bright core plus an additive halo, facing down — invisible until the board flips.
   const leds = new THREE.Group();
   const LED_MM = [
-    [52.20, 67.69], [55.91, 67.69], [59.61, 67.69],
-    [63.32, 67.69], [67.03, 67.69], [70.74, 67.69],   // LED1..LED6, the RGB row
-    [38.97, 73.65], [22.99, 73.66],                   // USB LED, SOL LED
+    [36.93, 61.14], [39.59, 61.14], [42.25, 61.14],
+    [44.91, 61.14], [47.57, 61.14], [50.23, 61.14],   // LED1..LED6, the RGB row
+    [30.10, 64.45], [27.50, 63.35],                   // STAT, CHG
   ];
   const glowTex = makeGlowTexture();
   const coreGeo = new THREE.CircleGeometry(0.95 * s, 18);
@@ -98,20 +101,20 @@ export async function loadBoard(stage, onProgress) {
   }
   // one light for the whole row: the glow has to land on the solder mask, not just float over it
   const ledLight = new THREE.PointLight(0xffffff, 0, 0, 1.8);
-  ledLight.position.copy(toRoot(61.47, 67.69, -8));
+  ledLight.position.copy(toRoot(43.58, 61.14, -8));
   leds.add(ledLight);
   root.add(leds);
 
   // macro-shot targets, in board millimetres straight out of the layout
   const features = {
-    module:  toRoot(67.06, 57.40, 2.43),   // U1, the ESP32-S3 module
-    soic:    toRoot(53.21, 68.20, 2.88),   // U3, SOIC-16
-    qfn:     toRoot(21.62, 26.55, 1.02),   // U5, QFN-16
-    usb:     toRoot(23.00, 69.80, 3.30),   // USB-C
-    headers: toRoot(80.64, 40.77, 5.75),   // J2, the 6-pin header
-    ledRow:  toRoot(61.47, 67.69, -2.46),  // LED1..LED6, bottom side
-    ledEnd:  toRoot(70.74, 67.69, -2.46),  // the far end of the row
-    centre:  toRoot(41.00, 37.53, 0),
+    module:  toRoot(68.00, 50.44, 2.43),   // U1, the ESP32-S3 module
+    soic:    toRoot(49.80, 39.60, 2.88),   // U3, the DS3231 clock, SOIC-16
+    qfn:     toRoot(10.38, 36.41, 0.91),   // U4, the BQ25798 charger
+    usb:     toRoot(28.80, 65.40, 3.26),   // USB-C
+    headers: toRoot(64.64, 3.22, 5.75),    // the 6-pin 5V header
+    ledRow:  toRoot(43.58, 61.14, -2.46),  // LED1..LED6, bottom side
+    ledEnd:  toRoot(50.23, 61.14, -2.46),  // the far end of the row
+    centre:  toRoot(38.00, 34.03, 0),
   };
   return { root, model, uniforms: BOARD_UNIFORMS, features, ledMeshes, ledLight, mmScale: s };
 }

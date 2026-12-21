@@ -21,7 +21,7 @@
         "h": "What it is",
         "p": [
           "ARIA is my M.Tech final-year project. It's an AI farming platform that keeps working with no internet connection. A mesh of ESP32-S3 sensor nodes talks over LoRa to a Raspberry Pi hub, and everything happens on hardware out in the field: the sensing, the predictions, the irrigation decisions and the assistant the farmer talks to.",
-          "The nodes run on the AgroSense boards I designed alongside it. Revision 3 is the hardware in use now."
+          "The nodes run on the AgroSense boards I designed alongside it. The newest one, Aria Node 3.0, went to the fab in December 2026."
         ]
       },
       {
@@ -156,39 +156,53 @@
     "slug": "agrosense-3",
     "ref": "U1",
     "kicker": "M.Tech capstone · Revision 3 of 3",
-    "title": "AgroSense Node rev 3",
-    "lede": "The current version of my AgroSense node: four copper layers, solar MPPT charging with a selectable panel input, a matched LoRa front end, and three supply rails I can switch on and off separately.",
+    "title": "Aria Node 3.0",
+    "lede": "The current version of my AgroSense node: 201 parts on a 76 × 68 mm, four-layer board, with one charger handling both the solar panel and USB-C, and boost supplies that switch off when nothing needs them.",
     "meta": {
-      "Role": "Schematic, layout, firmware",
+      "Role": "Schematic, layout",
       "Year": "2026",
       "Stackup": "4 copper layers",
-      "Tools": "EasyEDA"
+      "Tools": "Altium Designer"
     },
     "hero": {
-      "src": "project/AgroSense3/rev3-3d-top.png",
-      "alt": "3D render of the AgroSense revision 3 board, top side",
-      "caption": "Revision 3 — top side"
+      "src": "project/AriaNode3/3d-top.png",
+      "alt": "3D view of the Aria Node 3.0 board, top side",
+      "caption": "Aria Node 3.0 — top side"
     },
     "body": [
       {
         "h": "Where it sits",
         "p": [
-          "I built the AgroSense node in three revisions. Rev 1 was a 2-layer prototype, rev 2 moved to four layers, and rev 3 is the one out in the field. Each time, I fixed what the last board's bring-up had shown me in the next layout instead of patching it on the bench.",
-          "Rev 3 is a four-layer mixed-signal board, and it's the hardware ARIA runs on."
+          "I built the AgroSense node in three revisions. Rev 1 was a 2-layer prototype, rev 2 moved to four layers, and rev 3, Aria Node 3.0, is the current version. Each time, I fixed what the last board's bring-up had shown me in the next layout instead of patching it on the bench.",
+          "I drew this one in Altium Designer, and I ordered the boards from JLCPCB in December 2026. They haven't arrived yet, so bring-up is still ahead."
         ]
       },
       {
         "h": "What's on it",
         "p": [
-          "It has a LoRa radio with a matched RF feed and a U.FL connector, so the antenna can be picked for each site without redesigning the board. I kept the antenna keepout and the stitched ground around the feed well away from the switching and digital parts. Having that solid ground plane under the radio is the main reason I went to four layers.",
-          "For power there's solar MPPT charging with a jumper to select the panel voltage, Li-ion charging and protection, and a USB-C input. The 3.3 V, 5 V and 12 V rails can each be turned on separately, so sensors that aren't in use get switched off between readings instead of sitting powered."
+          "An ESP32-S3-MINI-1U runs the node and a Ra-01SH LoRa module handles the radio. Both sit on the right edge of the board and have their own antenna connectors, so the antenna can be picked for each site without redesigning the board.",
+          "Around them are an IMU, a real-time clock, a secure element, microSD logging and two I²S speaker amplifiers. RS-485, I²C, soil and gas sensors plug straight in, and there's a header for a 1.8\" LCD. Six RGB LEDs and the two charge lights are on the bottom."
         ]
       },
       {
-        "h": "What rev 3 added",
+        "h": "A simpler power section",
         "p": [
-          "Rev 3 added microSD logging, an IMU, I²S audio, RGB status lights, a smaller outline, and I²C and GPIO headers for adding things in the field. Before each run I did a DRC and DFM review and then sent out the Gerbers, BOM and netlists.",
-          "You can see all four copper layers and both 3D renders in the gallery below."
+          "The earlier design had separate chargers for USB and solar, and jumpers to pick the panel voltage. Now one TI BQ25798 buck-boost charger takes both a 12 V panel and USB-C, and the jumpers are gone.",
+          "Everything runs from the 3.3 V, 5 V and 12 V rails. The 5 V and 12 V boost supplies each have a load switch in front, so they can be cut off completely when no sensor needs them."
+        ]
+      },
+      {
+        "h": "Layout",
+        "p": [
+          "The board shrank from rev 2's 82 × 80 mm to 76 × 68 mm, about 21% less area. Layer 2 is a solid ground plane, layer 3 carries power, and the USB pair is sized for 90 Ω on JLCPCB's 1.6 mm four-layer stackup.",
+          "It passed the final design rule check with zero violations. All four copper layers and both 3D views are in the gallery below."
+        ]
+      },
+      {
+        "h": "Before ordering, and what is next",
+        "p": [
+          "Every circuit was checked against its datasheet, the board was compared with the schematic net by net, and the routing was reviewed for signal, power and EMI problems before the files went out.",
+          "Next up are assembly, bring-up and porting the node firmware to the new pinout."
         ]
       }
     ],
@@ -196,27 +210,27 @@
     "specs": [
       [
         "Controller",
-        "ESP32-S3"
+        "ESP32-S3-MINI-1U-N8"
       ],
       [
         "Radio",
-        "LoRa SX1262, matched feed to U.FL"
+        "Ra-01SH LoRa module"
       ],
       [
-        "Harvesting",
-        "Solar MPPT, jumper-selectable panel voltage"
+        "Charger",
+        "TI BQ25798 buck-boost, 12 V solar panel + USB-C"
       ],
       [
         "Battery",
-        "Li-ion charging with protection"
+        "Single-cell Li-ion with protection"
       ],
       [
         "Rails",
-        "3.3 V / 5 V / 12 V, independently enabled"
+        "3.3 V / 5 V / 12 V, load switches on 5 V and 12 V"
       ],
       [
-        "Wired bus",
-        "RS-485 (Modbus-RTU)"
+        "Wired buses",
+        "RS-485 (Modbus-RTU), I²C"
       ],
       [
         "Logging",
@@ -224,47 +238,64 @@
       ],
       [
         "Sensing",
-        "IMU, soil moisture, NPK, climate"
+        "IMU, soil and gas inputs"
+      ],
+      [
+        "Timekeeping",
+        "DS3231 real-time clock"
+      ],
+      [
+        "Security",
+        "I²C secure element"
       ],
       [
         "Audio",
-        "I²S"
+        "2 × I²S speaker amplifiers"
+      ],
+      [
+        "Display",
+        "Header for a 1.8\" LCD"
       ],
       [
         "Indication",
-        "RGB status"
-      ],
-      [
-        "Input",
-        "USB-C"
+        "6 RGB LEDs, charge status"
       ],
       [
         "Board",
-        "4 copper layers, EasyEDA"
+        "76 × 68 mm, 4 copper layers, 201 components"
+      ],
+      [
+        "Status",
+        "Ordered from JLCPCB, December 2026"
       ]
     ],
     "metrics": [
       {
-        "v": "3",
-        "l": "Revisions",
-        "s": "2-layer to 4-layer"
+        "v": "201",
+        "l": "Components",
+        "s": "double-sided assembly"
+      },
+      {
+        "v": "76×68",
+        "l": "Board size",
+        "s": "millimetres"
       },
       {
         "v": "4",
         "l": "Copper layers"
       },
       {
-        "v": "3",
-        "l": "Switchable rails",
-        "s": "3V3 / 5V / 12V"
+        "v": "0",
+        "l": "DRC violations",
+        "s": "at the final check"
       }
     ],
     "gallery": [
-      "project/AgroSense3/rev3-3d-bottom.png",
-      "project/AgroSense3/rev3-top.png",
-      "project/AgroSense3/rev3-inner1.png",
-      "project/AgroSense3/rev3-inner2.png",
-      "project/AgroSense3/rev3-bottom.png"
+      "project/AriaNode3/3d-bottom.png",
+      "project/AriaNode3/l1-top.png",
+      "project/AriaNode3/l2-gnd.png",
+      "project/AriaNode3/l3-pwr.png",
+      "project/AriaNode3/l4-bottom.png"
     ],
     "prev": "agrosense-aria",
     "next": "agrosense-2"
@@ -290,7 +321,7 @@
       {
         "h": "Where it sits",
         "p": [
-          "I built the AgroSense node in three revisions. Rev 1 was a 2-layer prototype, rev 2 moved to four layers, and rev 3 is the one out in the field. Each time, I fixed what the last board's bring-up had shown me in the next layout instead of patching it on the bench.",
+          "I built the AgroSense node in three revisions. Rev 1 was a 2-layer prototype, rev 2 moved to four layers, and rev 3, Aria Node 3.0, is the current version. Each time, I fixed what the last board's bring-up had shown me in the next layout instead of patching it on the bench.",
           "Rev 2 is where I went to four copper layers. It's 82 × 80 mm with 195 components."
         ]
       },
@@ -412,7 +443,7 @@
       {
         "h": "Where it sits",
         "p": [
-          "I built the AgroSense node in three revisions. Rev 1 was a 2-layer prototype, rev 2 moved to four layers, and rev 3 is the one out in the field. Each time, I fixed what the last board's bring-up had shown me in the next layout instead of patching it on the bench.",
+          "I built the AgroSense node in three revisions. Rev 1 was a 2-layer prototype, rev 2 moved to four layers, and rev 3, Aria Node 3.0, is the current version. Each time, I fixed what the last board's bring-up had shown me in the next layout instead of patching it on the bench.",
           "Rev 1 is the two-layer prototype. Its job was to prove the idea worked before I spent money on four layers."
         ]
       },
@@ -1340,7 +1371,7 @@
     "ref": "U13",
     "kicker": "This website",
     "title": "Colophon",
-    "lede": "How I built this site: a 3D portfolio made with Vite and three.js, where the board in the background is my real AgroSense rev 3, rebuilt from its layout data.",
+    "lede": "How I built this site: a 3D portfolio made with Vite and three.js, where the board in the background is my real Aria Node 3.0, rebuilt from its layout data.",
     "meta": {
       "Role": "Design and build",
       "Year": "2026",
@@ -1349,22 +1380,22 @@
     },
     "hero": {
       "src": "project/Colophon/site-hero.png",
-      "alt": "The portfolio's hero section: name, the placing-and-routing film, the board stats and the 3D AgroSense rev 3 board behind them",
+      "alt": "The portfolio's hero section: name, the placing-and-routing film, the board stats and the 3D Aria Node 3.0 board behind them",
       "caption": "This site — the hero section"
     },
     "body": [
       {
         "h": "The idea",
         "p": [
-          "I wanted the site to look like the work I do. The board floating behind every page is my AgroSense rev 3 node. The model comes from the Blender scene I made for the board's build video, and the copper, solder mask, silkscreen and gold pads are drawn by a shader from images made out of the real Gerbers.",
-          "As you scroll, the camera moves between close-ups of real parts on that board: the ESP32-S3 module, the 6-pin header, the SOIC next to the card slot and the USB-C edge. Then it flips over to the bottom side, where the RGB LEDs light up."
+          "I wanted the site to look like the work I do. The board floating behind every page is my Aria Node 3.0. The model is put together in Blender from the part models in the Altium layout, and the copper, solder mask, silkscreen and gold pads are drawn by a shader from images made out of the real Gerbers.",
+          "As you scroll, the camera moves between close-ups of real parts on that board: the ESP32-S3 module, the 6-pin 5 V header, the clock chip and the USB-C edge. Then it flips over to the bottom side, where the RGB LEDs light up."
         ]
       },
       {
         "h": "How it's built",
         "p": [
           "It's Vite and three.js, with GSAP ScrollTrigger and Lenis for the scrolling, and no UI framework. The cards, filters and contact form are frosted glass, so the 3D shows through them.",
-          "The board model is about 210,000 triangles, compressed with Draco. If WebGL or the model doesn't load, the page still works and reads normally."
+          "The board model is about 240,000 triangles, compressed with Draco. If WebGL or the model doesn't load, the page still works and reads normally."
         ]
       },
       {
@@ -1398,7 +1429,7 @@
       ],
       [
         "Hero model",
-        "AgroSense rev 3, about 210k triangles"
+        "Aria Node 3.0, about 240k triangles"
       ],
       [
         "Board surface",
@@ -1423,9 +1454,9 @@
     ],
     "metrics": [
       {
-        "v": "210k",
+        "v": "240k",
         "l": "Triangles",
-        "s": "the real AgroSense rev 3 board"
+        "s": "the real Aria Node 3.0 board"
       },
       {
         "v": "6",

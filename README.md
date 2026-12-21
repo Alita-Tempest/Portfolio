@@ -2,10 +2,10 @@
 
 Portfolio of **K. V. Siva Teja** — IoT embedded hardware and PCB design.
 
-The hero object is the real AgroSense rev 3 sensor node: geometry exported from the Blender scene
+The hero object is the real Aria Node 3.0 sensor node: geometry exported from the Blender scene
 behind the board's build film, with the copper, solder mask, silkscreen and ENIG pads rebuilt in a
 shader from the Gerber-derived rasters. Scrolling moves through macro shots of named parts on that
-layout — the ESP32-S3 module, the 6-pin header, the SOIC beside the card slot, the USB-C edge, then
+layout — the ESP32-S3 module, the 6-pin 5V header, the clock chip, the USB-C edge, then
 the bottom side where the WS2812 row lights.
 
 ## Layout of this repo

@@ -14,9 +14,9 @@ import { buildSections, animateCounters, initForm } from './sections/build.js';
 const BOOT_LINES = [
   'substrate ............ <b>ok</b>',
   'copper 4 layers ...... <b>ok</b>',
-  'drill 497 holes ...... <b>ok</b>',
+  'drill 351 holes ...... <b>ok</b>',
   'solder mask .......... <b>ok</b>',
-  'components 194 ....... <b>ok</b>',
+  'components 201 ....... <b>ok</b>',
 ];
 const bootEl = document.getElementById('boot');
 const logEl = document.getElementById('bootLog');
@@ -142,8 +142,8 @@ setProgress(0.08);
 
 /* Scroll-driven camera work. Each section is a shot on a named part of the real board, framed by
    putting that feature at an anchor point and pushing the scale up — macro, the way you'd look at a
-   board under a bench microscope: the ESP32-S3 module, the 6-pin header, the SOIC beside the card
-   slot, the USB-C edge as it rolls over, then the bottom side where the six WS2812s sit, and finally
+   board under a bench microscope: the ESP32-S3 module, the 6-pin header, the clock
+   chip, the USB-C edge as it rolls over, then the bottom side where the six WS2812s sit, and finally
    back out. */
 function shot(f, o) { return { fx: f.x, fy: f.y, fz: f.z, ease: 'none', ...o }; }
 
@@ -154,7 +154,7 @@ function buildBoardScroll() {
     // 01 work — macro on U1, the ESP32-S3 module, behind the glass cards
     ['#work', shot(F.module, {
       rotX: 0.98, rotY: 1.30, posX: -1.70, posY: 0.54, posZ: -3.1, scale: 3.5,
-      spin: 0.30, glass: 1.35, drift: -0.4, traceFade: 0.55, pulse: 0, leds: 0, dim: 1.2, bloom: 0.26 })],
+      spin: 0.30, glass: 1.35, drift: -0.4, traceFade: 0.55, pulse: 0, leds: 0, dim: 0.62, bloom: 0.18 })],
     // 02 freelance — the 6-pin header, the part every client board gets debugged through
     ['#freelance', shot(F.headers, {
       rotX: 1.12, rotY: 1.72, posX: 1.95, posY: 0.10, posZ: -3.0, scale: 3.9,
@@ -175,7 +175,7 @@ function buildBoardScroll() {
     // 06 contact — pull out, still turning, back to the whole board
     ['#contact', shot(F.centre, {
       rotX: 6.95, rotY: 5.50, posX: 1.15, posY: -0.27, posZ: -0.9, scale: 1.02,
-      spin: 1, pulse: 0.4, glass: 1.0, drift: 0, traceFade: 1, leds: 0.3, dim: 1, bloom: 0.26 })],
+      spin: 1, pulse: 0.4, glass: 1.0, drift: 0, traceFade: 1, leds: 0.3, dim: 0.8, bloom: 0.22 })],
   ];
 
   // A single timeline keeps every shot starting from the previous one's pose, but its steps are
@@ -252,7 +252,7 @@ stage.onTick((t, dt, pointer) => {
   if (partItems.length) updateParts(partItems, t, state.drift, pointer);
   if (glassItems.length) updateGlass(glassItems, t, state.glass, pointer);
 
-  // the WS2812 row on the bottom side, plus the two steady status LEDs
+  // the WS2812 row on the bottom side, plus the two charge LEDs
   if (ledMats.length) {
     const lit = state.leds;
     let rH = 0, rB = 0;
@@ -262,8 +262,8 @@ stage.onTick((t, dt, pointer) => {
       if (i < 6) {                                   // LED1..LED6 chase, as the firmware drives them
         h = ((t * 0.11 + i * 0.135) % 1 + 1) % 1;
         b = lit * (0.55 + 0.45 * Math.sin(t * 1.9 - i * 0.85));
-      } else if (i === 6) { h = 0.09; b = lit * (0.5 + 0.5 * Math.sin(t * 2.6)); }   // USB, amber blink
-      else { h = 0.33; b = lit * 0.85; }                                             // solar, steady green
+      } else if (i === 6) { h = 0.60; b = lit * (0.5 + 0.5 * Math.sin(t * 2.6)); }   // STAT, blue blink
+      else { h = 0.33; b = lit * 0.85; }                                             // CHG, steady green
       b = Math.max(0, b);
       core.color.copy(_hsl.setHSL(h, 0.9, Math.min(0.85, 0.78 * b)));
       halo.color.copy(_hsl.setHSL(h, 0.95, Math.min(0.20, 0.17 * b)));

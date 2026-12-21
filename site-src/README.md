@@ -1,8 +1,8 @@
 # Portfolio — K. V. Siva Teja (3D rebuild)
 
 A rebuild of [alita-tempest.github.io/Portfolio](https://alita-tempest.github.io/Portfolio) as an
-immersive WebGL site: same content, new shell. The hero object is **your actual AgroSense rev 3
-board** — geometry exported from the Blender scene behind the build film, with the copper, solder
+immersive WebGL site: same content, new shell. The hero object is **your actual Aria Node 3.0
+board** (AgroSense rev 3) — geometry exported from the Blender scene behind the build film, with the copper, solder
 mask, silkscreen and ENIG pads rebuilt in a shader from the real Gerber-derived rasters.
 
 It is live at [alita-tempest.github.io/Portfolio](https://alita-tempest.github.io/Portfolio), served by
@@ -22,7 +22,7 @@ serves that build.
 | | |
 |---|---|
 | Stack | Vite + three.js + GSAP ScrollTrigger + Lenis. No framework. |
-| Weight | 223 kB gzipped JS, 0.73 MB board + 0.34 MB parts models, 135 kB board textures, 6.0 MB images, 10.8 MB hero video |
+| Weight | 223 kB gzipped JS, 0.58 MB board + 0.34 MB parts models, 580 kB board textures, 6.0 MB images, 6.8 MB hero video |
 | 3D | One canvas behind the whole page: the board, 11 floating components, refractive glass shards with dispersion, a trace field, bloom and vignette |
 | Camera | Scroll drives six shots, one per section: macros on named parts of the real layout — U1, the 6-pin header, U3, the USB-C edge, then the bottom side with the WS2812 row lit — and a pull back out at Contact |
 | Glass | Cards, filters, capability chips and the contact form are real frosted glass (`backdrop-filter`), so the 3D reads through them; project imagery sits at 46% opacity and comes to full on hover |
@@ -64,7 +64,7 @@ public/                 model, textures, fonts, images, project data
 
 ## The board in the hero
 
-`public/models/aria-node.glb` is 210k triangles, Draco-compressed, exported by
+`public/models/aria-node.glb` is about 240k triangles, Draco-compressed, exported by
 `Animation/scripts/export_web_glb.py` in the Agro Node project. Component colours are baked to
 vertex colours across four PBR materials. The board slab carries no baked texture: `board.js`
 samples `public/tex/board_*.webp`, where **R = copper, G = mask opening, B = silkscreen, A = drilled
@@ -75,7 +75,7 @@ to line up for that to land on the right copper.** Both were wrong at first, and
 scattered across bare solder mask with stray gold pads in empty places.
 
 1. **Which point the geometry is centred on.** The export is centred on the *board outline's* centre,
-   `board.center` = (41.0005, 37.531) mm, while the rasters cover the *texture* rectangle,
+   `board.center` = (38.0005, 34.031) mm, while the rasters cover the *texture* rectangle,
    `board.tex_mm` = 83 x 76 mm, indexed from board (0, 0). Using half the texture size (41.5, 38.0)
    instead samples 0.50 / 0.47 mm off.
 2. **Which row of the PNG is board y = 0.** `build_pcb.py` rasterises board y = 0 to the *last* row,
@@ -96,6 +96,11 @@ u as well drops it to 17.2%, so exactly one flip, in v, is right.
 To regenerate after a board revision, re-run the export script and re-crop the textures from
 `Animation/data/tex/board_top.png`.
 
+The board shown is the 3.0 ordered in December 2026. Its copy of the animation project, retargeted to
+the ordered Gerbers and PcbDoc, is in `Aria Node 3.0 Design Docs/animation`. The coverage percentages
+above were measured on the board before it. Part colours are now exported with the model, so `board.js`
+dims the near-white parts to keep the headings readable.
+
 ## The header, and where the page starts
 
 The bar is `position:fixed`, effectively opaque, and sits above everything that scrolls. Its height
@@ -110,20 +115,19 @@ The hero is a two-column grid: name on the left, `public/video/cad.mp4` auto-pla
 on the right, given the wider of the two columns. It is frames 150–930 of the build film — footprints
 landing, then nets routing — and it pauses on a still frame under `prefers-reduced-motion`. Below
 1020 px the hero stacks and the panel follows the copy. Rebuild the clip with
-`Animation/scripts/make_loop.py` (`start=`, `end=`, `pct=`, `gop=`); it was encoded at 672×378 with a
-5-frame GOP back when scroll scrubbed it, so a larger `pct=` and a normal `gop=` would now suit it
-better — it only loops. The text column carries its own gradient scrim (`.hero__grid::before`) because the board now
+`Animation/scripts/make_loop.py` (`start=`, `end=`, `pct=`, `gop=`); since the 3.0 board it is
+960×540 with a normal GOP, rendered with `scripts/render_web.py` and encoded with ffmpeg. The text column carries its own gradient scrim (`.hero__grid::before`) because the board now
 sits behind the copy rather than beside it.
 
 ## Macro shots
 
 `src/core/board.js` maps board millimetres straight out of the layout to scene space and exports a
-`features` table: U1 at (67.06, 57.40), U3 at (53.21, 68.20), USB-C, the 6-pin header, and the RGB row
-at y 67.69. `state.fx/fy/fz` names the feature a shot is framed on, and `main.js` places the board so
+`features` table: U1 at (68.00, 50.44), U3 at (49.80, 39.60), USB-C, the 6-pin 5V header, and the RGB row
+at y 61.14. `state.fx/fy/fz` names the feature a shot is framed on, and `main.js` places the board so
 that point lands on the anchor — so raising `scale` pushes *in on that part* instead of growing the
 board off-screen. The anchors were solved by unprojecting a target NDC position, not by eye.
 
-`LED1..LED6` and the two status LEDs are **bottom-side** parts (1.6 x 1.5 mm, 0.83 mm tall), so they
+`LED1..LED6` and the two charge LEDs (STAT, CHG) are **bottom-side** parts (1.6 x 1.5 mm, 0.83 mm tall), so they
 only appear once the board rolls over at Capabilities: each is a bright core plus an additive halo
 facing down, chasing through hue like the firmware drives them, with one point light for the spill on
 the solder mask. That shot also pulls the room lights down to 20% and lifts bloom, so the LEDs carry
@@ -152,7 +156,6 @@ glass tokens are in the `/* work */` block of `main.css`.
 
 - **Hero stats** — the `data-count` values in `index.html`.
 - **Contact form** — Web3Forms key is carried over from the old site and live.
-- **Colophon image** — the case study's picture is still a screenshot of the previous site.
 - **Dletabotix artwork** — still deliberately a generated placeholder, per your earlier decision
   that the artwork is the company's.
 - **Sound** — off by default; the toggle sits in the nav.

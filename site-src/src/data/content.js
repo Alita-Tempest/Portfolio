@@ -220,7 +220,7 @@ export const capabilities = [
 // slug -> filter categories for the work grid
 export const projectFilters = {
   'agrosense-aria': ['firmware', 'iot'],
-  'agrosense-3': ['pcb', 'firmware'],
+  'agrosense-3': ['pcb'],
   'agrosense-2': ['pcb'],
   'agrosense-1': ['pcb'],
   'dletabotix': ['pcb', 'firmware', 'employer'],
@@ -249,9 +249,5 @@ export const projectExtras = {
     'The farmer assistant is a 3-tier LLM cascade (cloud, then CLI, then a local model) with speech in and out in English, Hindi and Telugu. Pump automation sits behind a four-level autonomy controller that logs every action and gives you 60 seconds to undo it.',
     'The node firmware covers environmental, IMU, soil-moisture and Modbus-RTU NPK sensors, fall and tilt detection, and RTC-alarm deep sleep. I’ve ported it to each board revision, and I built a Python desktop flasher that sets each node’s role, ID and channel at build time.',
     'In a four-node outdoor test, the links held about 30 dB of margin.',
-  ],
-  'agrosense-3': [
-    'I’m now taking the latest revision toward a field-ready product in Altium Designer. It adds an input over-voltage disconnect, a hardware battery under-voltage cutoff that still lets the pack charge, load switches that stop sleep current leaking through the boost rails, and solar and battery power monitoring.',
-    'I’ve backed it with worst-case calculations for every protection threshold, charge current, timing margin and hot spot, and a full check of the netlist against the BOM. That check caught a MOSFET whose gate threshold would have tripped the battery protection by mistake on a low pack.',
   ],
 };

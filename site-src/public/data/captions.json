@@ -389,31 +389,6 @@
   "caption": "Node firmware blocks",
   "kind": "diagram"
  },
- "AgroSense3/rev3-3d-bottom.png": {
-  "alt": "3D render of the AgroSense revision 3 board underside showing power stages",
-  "caption": "3D render, bottom",
-  "kind": "render"
- },
- "AgroSense3/rev3-top.png": {
-  "alt": "Top copper layer artwork of the AgroSense revision 3 board",
-  "caption": "Layer 1 — top copper",
-  "kind": "layout"
- },
- "AgroSense3/rev3-inner1.png": {
-  "alt": "First inner copper layer of the AgroSense revision 3 four-layer stackup",
-  "caption": "Layer 2 — inner 1",
-  "kind": "layout"
- },
- "AgroSense3/rev3-inner2.png": {
-  "alt": "Second inner copper layer of the AgroSense revision 3 four-layer stackup",
-  "caption": "Layer 3 — inner 2",
-  "kind": "layout"
- },
- "AgroSense3/rev3-bottom.png": {
-  "alt": "Bottom copper layer artwork of the AgroSense revision 3 board",
-  "caption": "Layer 4 — bottom copper",
-  "kind": "layout"
- },
  "GridOS/panel-audio.png": {
   "alt": "Panelised array of connected-device boards with fiducial marks and V-score separation",
   "caption": "Panelised array",
@@ -487,6 +462,36 @@
  "ESP32RevD/all-layers.png": {
   "alt": "ESP32 Rev D layout with both copper layers and the top silkscreen shown together",
   "caption": "Both copper layers + silkscreen",
+  "kind": "layout"
+ },
+ "AriaNode3/3d-top.png": {
+  "alt": "3D view of the Aria Node 3.0 board, top side",
+  "caption": "3D view, top",
+  "kind": "render"
+ },
+ "AriaNode3/3d-bottom.png": {
+  "alt": "3D view of the Aria Node 3.0 underside: RGB LED row, charge LEDs and the board name",
+  "caption": "3D view, bottom",
+  "kind": "render"
+ },
+ "AriaNode3/l1-top.png": {
+  "alt": "Top copper layer of the Aria Node 3.0 board",
+  "caption": "Layer 1 — top copper",
+  "kind": "layout"
+ },
+ "AriaNode3/l2-gnd.png": {
+  "alt": "Second layer of the Aria Node 3.0 board, a solid ground plane",
+  "caption": "Layer 2 — ground",
+  "kind": "layout"
+ },
+ "AriaNode3/l3-pwr.png": {
+  "alt": "Third layer of the Aria Node 3.0 board, carrying power",
+  "caption": "Layer 3 — power",
+  "kind": "layout"
+ },
+ "AriaNode3/l4-bottom.png": {
+  "alt": "Bottom copper layer of the Aria Node 3.0 board",
+  "caption": "Layer 4 — bottom copper",
   "kind": "layout"
  }
 }
